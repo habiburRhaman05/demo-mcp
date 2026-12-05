@@ -1,0 +1,9 @@
+.env
+.env.*
+!.env.example
+!.env.production.example
+.fastmcp/
+data/
+__pycache__/
+*.py[cod]
+.venv/

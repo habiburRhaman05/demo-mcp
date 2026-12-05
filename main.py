@@ -1,7 +1,13 @@
 from fastapi import FastAPI
+from auth import MCP_HOST, MCP_ORIGIN
 from server import mcp
 
-mcp_app = mcp.http_app(path="/mcp")
+mcp_app = mcp.http_app(
+    path="/mcp",
+    host_origin_protection=True,
+    allowed_hosts=[MCP_HOST],
+    allowed_origins=[MCP_ORIGIN],
+)
 
 app = FastAPI(
     title="DummyJSON MCP API",
@@ -28,4 +34,6 @@ async def health():
     return {"status": "healthy"}
 
 
+# Mount last so existing FastAPI routes keep precedence while FastMCP serves
+# the MCP endpoint, OAuth operations, and discovery metadata.
 app.mount("/", mcp_app)
