@@ -1,3 +1,5 @@
+name: demo-mcp-keycloak
+
 services:
   postgres:
     image: postgres:17.5-alpine
@@ -35,7 +37,7 @@ services:
       KC_PROXY_TRUSTED_ADDRESSES: ${DOCKER_GATEWAY:-172.30.0.1}
       KC_HEALTH_ENABLED: "true"
     ports:
-      - "127.0.0.1:8080:8080"
+      - "127.0.0.1:${KEYCLOAK_BIND_PORT:-18080}:8080"
     depends_on:
       postgres:
         condition: service_healthy
@@ -84,7 +86,7 @@ services:
     volumes:
       - oauth_data:/data/fastmcp
     ports:
-      - "127.0.0.1:8000:8000"
+      - "127.0.0.1:${MCP_BIND_PORT:-18000}:8000"
     depends_on:
       keycloak-bootstrap:
         condition: service_completed_successfully

@@ -19,7 +19,7 @@ PostgreSQL stores Keycloak realm, client, and user data. The database is on a pr
 3. Run the existing application from the project virtual environment:
 
    ```sh
-   uvicorn main:app --host 127.0.0.1 --port 8000
+   uvicorn main:app --host 127.0.0.1 --port 18000
    ```
 
    The test client runs OAuth authorization in a browser and uses the configured local test account:
@@ -28,7 +28,7 @@ PostgreSQL stores Keycloak realm, client, and user data. The database is on a pr
    python test_client.py
    ```
 
-The local callback URI is exactly `http://localhost:8000/auth/callback`. The bootstrap service configures that redirect in Keycloak. Keep `KEYCLOAK_BASE_URL=http://localhost:8080` for local development so discovery and JWKS URLs are reachable from the host-run app.
+The local callback URI is exactly `http://localhost:18000/auth/callback`. The bootstrap service configures that redirect in Keycloak. Keep `KEYCLOAK_BASE_URL=http://localhost:18080` for local development so discovery and JWKS URLs are reachable from the host-run app.
 
 ## Keycloak configuration
 
@@ -50,7 +50,7 @@ Copy the production example to `.env` on the VPS and replace every blank secret.
 
 ## VPS deployment
 
-1. Point `mcp.example.com` and `auth.example.com` DNS A/AAAA records to the VPS.
+1. Point `mcp.test.ghlprime.com` and `auth.test.ghlprime.com` DNS A/AAAA records to the VPS.
 2. Copy `.env.production.example` to `.env`; provide strong secrets and keep the development user disabled.
 3. Install Nginx and obtain TLS certificates for both domains, for example with Certbot. Configure the example at [`nginx/mcp.conf.example`](nginx/mcp.conf.example), replacing certificate paths as needed.
 4. Start the stack:
@@ -63,13 +63,13 @@ Only Nginx-facing application ports are bound to `127.0.0.1`; PostgreSQL is not 
 
 The Compose bridge is assigned `172.30.0.0/24` with gateway `172.30.0.1`; Uvicorn and Keycloak trust forwarded headers only from that gateway. If the subnet is already in use on the VPS, change `DOCKER_SUBNET`, `DOCKER_GATEWAY`, and `UVICORN_FORWARDED_ALLOW_IPS` together to an unused private subnet/gateway before deployment.
 
-The production MCP URL is `https://mcp.example.com/mcp`. The Keycloak public URL is `https://auth.example.com`. The exact Keycloak upstream redirect is `https://mcp.example.com/auth/callback`; the application mounts OAuth operations and discovery at the root and MCP at `/mcp`.
+The production MCP URL is `https://mcp.test.ghlprime.com/mcp`. The Keycloak public URL is `https://auth.test.ghlprime.com`. The exact Keycloak upstream redirect is `https://mcp.test.ghlprime.com/auth/callback`; the application mounts OAuth operations and discovery at the root and MCP at `/mcp`.
 
 Keycloak/PostgreSQL data and FastMCP OAuth state use separate named volumes (`postgres_data`, `oauth_data`). Back up both before upgrades. PostgreSQL is reachable only by services on the private Compose network.
 
 ## Claude remote MCP connector
 
-Add `https://mcp.example.com/mcp` as a remote MCP connector in Claude. FastMCP's OIDC proxy supports dynamic client registration for remote clients; Claude is redirected to Keycloak's default login, then back through the fixed callback. No FastMCP Gateway authentication or custom login UI is used. Ensure the public TLS certificate is valid and the two DNS records are reachable before connecting.
+Add `https://mcp.test.ghlprime.com/mcp` as a remote MCP connector in Claude. FastMCP's OIDC proxy supports dynamic client registration for remote clients; Claude is redirected to Keycloak's default login, then back through the fixed callback. No FastMCP Gateway authentication or custom login UI is used. Ensure the public TLS certificate is valid and the two DNS records are reachable before connecting.
 
 ## Tests
 

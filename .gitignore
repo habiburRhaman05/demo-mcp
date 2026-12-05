@@ -2,6 +2,8 @@
 .env.*
 !.env.example
 !.env.production.example
+secrect.env
+secret.env
 .fastmcp/
 data/
 __pycache__/
